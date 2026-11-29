@@ -12,9 +12,15 @@
 
 from __future__ import annotations
 
+import re
 import sys
+from pathlib import Path
 from typing import Any, Iterable, List, Mapping, Sequence
 from urllib.parse import urlparse
+
+REPO_ROOT = Path(__file__).resolve().parents[1]
+if str(REPO_ROOT) not in sys.path:
+    sys.path.insert(0, str(REPO_ROOT))
 
 from src.config import get_config, get_configured_llm_models
 
@@ -55,6 +61,10 @@ def _route_names(config: Any) -> List[str]:
     return get_configured_llm_models(getattr(config, "llm_model_list", []) or [])
 
 
+def _model_tokens(value: str) -> set[str]:
+    return {token for token in re.split(r"[-_/.]", value.lower()) if token}
+
+
 def _suggest_routes(model: str, routes: Sequence[str]) -> List[str]:
     if not model or not routes:
         return []
@@ -65,6 +75,17 @@ def _suggest_routes(model: str, routes: Sequence[str]) -> List[str]:
     tail_matches = [route for route in routes if route.rsplit("/", 1)[-1] == model_tail]
     if tail_matches:
         return tail_matches
+
+    model_tokens = _model_tokens(model)
+    scored: List[tuple[int, str]] = []
+    for route in routes:
+        score = len(model_tokens & _model_tokens(route))
+        if score:
+            scored.append((score, route))
+    if scored:
+        best_score = max(score for score, _ in scored)
+        return [route for score, route in scored if score == best_score][:6]
+
     contains = [route for route in routes if model in route or route in model]
     return contains[:6] or list(routes[:6])
 

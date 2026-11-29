@@ -179,6 +179,14 @@ LITELLM_FALLBACK_MODELS=openai/gpt-5.6-terra,openai/gpt-5.6-luna
 
 > 注意：workflow 中的模型字段使用 `vars.X || secrets.X`，同名 Repository/Environment Variable 会覆盖 Secret。修改 `LITELLM_MODEL`、`AGENT_LITELLM_MODEL`、`LITELLM_FALLBACK_MODELS` 时请同时检查 Variables、Secrets 和 `STOCK_LIST` Environment；旧的同名变量会继续生效。模型名必须与渠道解析出的路由名完全一致（例如 `anthropic/DeepSeek-V4.1-Flash-1017`），不要填渠道内部的裸模型别名。
 
+排查模型名不匹配时，可运行：
+
+```bash
+python scripts/check_llm_routing.py
+```
+
+该脚本会打印配置来源、渠道协议/Base URL/模型列表、解析出的路由、主模型/Agent 主模型/备选模型及其匹配结果，并给出候选路由；不会打印 API Key。`LITELLM_MODEL` 不匹配时退出码为 1，每日分析 workflow 已把它作为启动前预检。
+
 | 字段 | 建议位置 | 说明 |
 | --- | --- | --- |
 | `MODELFLARE_KEY` | Secrets | Modelflare 单 Key 接入，自动补齐默认地址与模型。 |

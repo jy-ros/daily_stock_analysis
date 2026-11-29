@@ -17,7 +17,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 - [修复] 修复每日分析 workflow 定时触发自 2026-10-09 起失效的问题：GitHub 侧 schedule 注册丢失（配置与开关均正常），通过推送 workflow 文件变更强制重新注册调度
 - [新功能] 每日分析 workflow 新增图表生成步骤（基于 scripts/generate_report_charts.py 从 reports/report_YYYYMMDD.json 生成 PNG）、安装 CJK 字体保证中文渲染、报告邮件内嵌图表 base64 图片；恢复 2a0d87ca 误回滚的图表生成脚本（补全 Noto CJK 各地区字体回退链）、pipeline 导出 report_*.json 及 requirements 增加 matplotlib
 - [修复] 修复 workflow CJK 字体缓存重建命令误写（`import matplotlib` 不导入 `font_manager` 子模块导致 AttributeError），并改用 `matplotlib.get_cachedir()` 定位缓存目录
-- [改进] 每日分析 workflow 增加 LLM 模型路由预检：主模型与当前渠道或 YAML 不匹配时立即失败并提示修正字段，Agent 主模型不匹配时给出警告；避免跑完所有股票后才暴露 `LLM Provider NOT provided` / 空 Bearer；同步补充 GitHub Actions 中 `vars` 覆盖 `secrets` 的排查说明
+- [改进] 新增 `scripts/check_llm_routing.py` LLM 路由诊断（渠道协议/Base URL/模型列表、解析路由、主模型/Agent 主模型/备选模型匹配与候选建议，不输出 API Key），每日分析 workflow 在启动前调用；主模型不匹配时立即失败，避免跑完所有股票后才暴露 `LLM Provider NOT provided` / 空 Bearer；同步补充 GitHub Actions 中 `vars` 覆盖 `secrets` 的排查说明
 
 ## [3.33.0] - 2026-10-15
 
