@@ -478,6 +478,42 @@ jobs:
             echo "✅ LITELLM 配置文件已写入: $LITELLM_CONFIG"
           fi
 
+          # LLM 模型路由预检：主模型/Agent 主模型必须与当前渠道或 YAML 中的模型一致。
+          # 否则 litellm 会以 "LLM Provider NOT provided" / 空 Bearer 连续失败，
+          # 直到所有股票分析失败才暴露问题。
+          python - <<'PY'
+          import sys
+
+          from src.config import get_config
+
+          config = get_config()
+          issues = config.validate_structured()
+          for issue in issues:
+              print(f"[{issue.severity.upper()}] {issue.field}: {issue.message}")
+
+          blocking = [
+              issue for issue in issues
+              if issue.severity == "error" and issue.field == "LITELLM_MODEL"
+          ]
+          if blocking:
+              print(
+                  "\n❌ 主模型与当前 LLM 渠道或高级模型路由配置不匹配，已停止分析。\n"
+                  "请修正 LITELLM_MODEL，或删除它让系统自动选择渠道中的第一个模型。",
+                  file=sys.stderr,
+              )
+              raise SystemExit(1)
+          if any(
+              issue.severity == "error" and issue.field == "AGENT_LITELLM_MODEL"
+              for issue in issues
+          ):
+              print(
+                  "⚠️ AGENT_LITELLM_MODEL 与当前渠道不匹配；每日股票分析可继续，"
+                  "但问股 Agent 可能失败。",
+                  file=sys.stderr,
+              )
+          print("✅ LLM 模型路由预检通过")
+          PY
+
           # 判断运行模式
           MODE="${{ github.event.inputs.mode || 'full' }}"
           

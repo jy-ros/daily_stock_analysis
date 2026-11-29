@@ -177,6 +177,8 @@ LITELLM_FALLBACK_MODELS=openai/gpt-5.6-terra,openai/gpt-5.6-luna
 
 仓库自带 `.github/workflows/00-daily-analysis.yml` 只会透传 workflow 中显式列出的环境变量。Modelflare 单 Key 接入只需在 Secrets 中设置 `MODELFLARE_KEY`。使用显式渠道模式时，先在 Repository Variables 或 Secrets 中设置 `LLM_CHANNELS`，再按渠道名补齐对应 `LLM_<CHANNEL>_*`。
 
+> 注意：workflow 中的模型字段使用 `vars.X || secrets.X`，同名 Repository/Environment Variable 会覆盖 Secret。修改 `LITELLM_MODEL`、`AGENT_LITELLM_MODEL`、`LITELLM_FALLBACK_MODELS` 时请同时检查 Variables、Secrets 和 `STOCK_LIST` Environment；旧的同名变量会继续生效。模型名必须与渠道解析出的路由名完全一致（例如 `anthropic/DeepSeek-V4.1-Flash-1017`），不要填渠道内部的裸模型别名。
+
 | 字段 | 建议位置 | 说明 |
 | --- | --- | --- |
 | `MODELFLARE_KEY` | Secrets | Modelflare 单 Key 接入，自动补齐默认地址与模型。 |
